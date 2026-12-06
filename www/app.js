@@ -1,7 +1,18 @@
 /* DayDash — app start, routing, and button handling */
 
 const ROUTES = { today: renderToday, tasks: renderTasks, calendar: renderCalendar, more: renderMore, trash: renderTrash, settings: renderSettings, projects: renderProjects, project: arg => renderProject(arg), goals: renderGoals, focus: renderFocus, notes: renderNotes, note: arg => renderNote(arg), search: renderSearch, habits: renderHabits, habit: arg => renderHabit(arg) };
-const NAV_OF = { today: 'today', tasks: 'tasks', calendar: 'calendar' };   // everything else → "more"
+const NAV_PARENT = { project: 'projects', note: 'notes', habit: 'habits' };
+const NAV_ICON = { today: 'sun', tasks: 'check', calendar: 'cal', more: 'grid', projects: 'tag', focus: 'target', notes: 'list', search: 'search', habits: 'repeat', goals: 'chart', trash: 'trash', settings: 'gear' };
+const navLabel = k => ({ today: t('nav_today'), tasks: t('nav_tasks'), calendar: t('nav_calendar'), more: t('nav_more') })[k] || t(k);
+let navSig = '';
+/** the bottom bar: 2 buttons, the + button, 2 buttons — the 4 choices are saved in settings */
+function renderNav() {
+  const ks = db.settings.nav, sig = ks.join() + '|' + LANG;
+  if (sig === navSig && $('#fab')) return;
+  navSig = sig;
+  const item = k => `<a href="#${k}" data-nav="${k}"><i>${ICON[NAV_ICON[k]]}</i><span>${esc(navLabel(k))}</span></a>`;
+  $('.bottom-nav').innerHTML = item(ks[0]) + item(ks[1]) + `<button id="fab" class="fab" aria-label="${esc(t('capture'))}">${ICON.plus}</button>` + item(ks[2]) + item(ks[3]);
+}
 
 function currentRoute() {
   const name = (location.hash.slice(1) || 'today').split('/')[0];
@@ -15,15 +26,16 @@ function render() {
   const main = $('#main');
   main.innerHTML = ROUTES[name]((location.hash.slice(1).split('/')[1] || ''));
   if (name !== lastRoute) { lastRoute = name; main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter'); }
-  const nav = NAV_OF[name] || 'more';
-  $$('.bottom-nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
   renderChrome();
+  const page = NAV_PARENT[name] || name, ks = db.settings.nav;
+  const nav = ks.includes(page) ? page : (ks.includes('more') ? 'more' : '');
+  $$('.bottom-nav a').forEach(a => a.classList.toggle('on', a.dataset.nav === nav));
 }
 function renderChrome() {
   $('#tagline').textContent = t('tagline');
   $('#themeBtn').innerHTML = THEMES[effectiveTheme()].kind === 'dark' ? ICON.sun : ICON.moon;
-  $$('.bottom-nav [data-label]').forEach(el => { el.textContent = t(el.dataset.label); });
-  $('#fab').setAttribute('aria-label', t('capture'));
+  renderNav();
+  renderBell();
 }
 function effectiveTheme() {
   const th = db.settings.theme;
@@ -50,7 +62,8 @@ document.addEventListener('click', e => {
   if (!el) return;
   if (el.tagName === 'A' && el.dataset.action) e.preventDefault();
   if (el.id === 'fab') { openCapture(); return; }
-  if (el.id === 'themeBtn') { db.settings.theme = THEME_OPPOSITE[effectiveTheme()]; applyTheme(); afterChange(); return; }
+  if (el.id === 'themeBtn') { openThemeSheet(); return; }
+  if (el.id === 'bellBtn') { openNotifSheet(); return; }
   if (el.id === 'pinBtn') { db.settings.pin ? openPinRemove() : openPinSetup(); return; }
   if (el.id === 'doBackup') { downloadBackup(); return; }
   if (el.id === 'doReset') { openResetFlow(); return; }
@@ -75,6 +88,7 @@ document.addEventListener('click', e => {
   if (pt && el.dataset.value !== undefined) { pjUi.tab = el.dataset.value; render(); return; }
   const act = el.dataset.action, id = el.dataset.id;
   if (!act) return;
+  if (act === 'editNav') { openNavEditor(); return; }
   if (act === 'calPrev' || act === 'calNext') {
     const dir = act === 'calNext' ? 1 : -1, s = el.dataset.step;
     calUi.date = s === 'month' ? addMonths(calUi.date.slice(0, 8) + '01', dir) : addDays(calUi.date, dir * (s === 'week' ? 7 : s === 'day' ? 1 : 30));
@@ -231,19 +245,94 @@ async function importTasksCsv(file) {
   finally { if (inp) inp.value = ''; }
 }
 
+/* ---------- theme picker: tap the theme button, choose any theme ---------- */
+function openThemeSheet() {
+  const themes = [['system', null]].concat(Object.keys(THEMES).map(k => [k, THEMES[k]]));
+  const body = openSheet(t('theme'), `<div class="theme-grid">${themes.map(([k, th]) => `<button data-pick="${esc(k)}" class="${db.settings.theme === k ? 'on' : ''}"><i class="sw" style="background:${th ? th.bg : 'linear-gradient(135deg,#f3e4cf 50%,#1e1610 50%)'};--sw-ac:${th ? th.ac : '#9a5a2c'}"></i>${esc(t('th_' + k))}</button>`).join('')}</div>`);
+  body.querySelectorAll('[data-pick]').forEach(b => { b.onclick = () => { db.settings.theme = b.dataset.pick; applyTheme(); closeSheet(); afterChange(); }; });
+}
+
+/* ---------- bottom menu editor (also opens on press-and-hold of the bar) ---------- */
+function openNavEditor() {
+  const body = openSheet(t('nav_edit'), '<div class="nav-ed" id="navEd"></div>');
+  const draw = () => {
+    const ks = db.settings.nav;
+    $('#navEd', body).innerHTML = `<p class="hint">${esc(t('nav_edit_hint'))}</p>`
+      + ks.map((k, i) => `<div class="set-row"><span>${esc(t('nav_slot', { n: num(i + 1, 0) }))}</span><select data-slot="${i}">${NAV_KEYS.map(o => `<option value="${o}"${o === k ? ' selected' : ''}>${esc(navLabel(o))}</option>`).join('')}</select></div>`).join('')
+      + `<div class="form-actions"><button class="btn ghost" id="navReset">${esc(t('nav_reset'))}</button><button class="btn primary" data-close>${esc(t('done'))}</button></div>`;
+    body.querySelectorAll('select[data-slot]').forEach(sel => {
+      sel.onchange = () => {
+        const i = Number(sel.dataset.slot), v = sel.value, ks2 = db.settings.nav.slice(), j = ks2.indexOf(v);
+        if (j >= 0) ks2[j] = ks2[i];            // already used elsewhere: swap the two
+        ks2[i] = v;
+        if (!ks2.includes('more') && !ks2.includes('settings')) { toast(t('nav_need_more')); draw(); return; }
+        db.settings.nav = ks2; afterChange(); draw();
+      };
+    });
+    $('#navReset', body).onclick = () => { db.settings.nav = NAV_DEFAULT.slice(); afterChange(); draw(); };
+  };
+  draw();
+}
+let navPress = null, navHeld = false;
+document.addEventListener('pointerdown', e => {
+  const bar = e.target.closest && e.target.closest('.bottom-nav');
+  if (!bar || e.target.closest('#fab')) return;
+  clearTimeout(navPress);
+  navPress = setTimeout(() => { navHeld = true; openNavEditor(); setTimeout(() => { navHeld = false; }, 700); }, 650);
+});
+['pointerup', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, () => clearTimeout(navPress), true));
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.bottom-nav')) e.preventDefault(); });
+document.addEventListener('click', e => { if (navHeld) { e.preventDefault(); e.stopImmediatePropagation(); navHeld = false; } }, true);
+
+/* ---------- notifications: reminders are kept in a list behind the bell ---------- */
+const NOTIF_KEY = 'daydash_notifs_v1';
+function loadNotifs() {
+  try { const a = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]'); return Array.isArray(a) ? a.filter(n => n && typeof n.text === 'string' && n.id) : []; } catch (e) { return []; }
+}
+function saveNotifs(a) { try { localStorage.setItem(NOTIF_KEY, JSON.stringify(a.slice(0, 50))); } catch (e) { /* storage full or blocked: skip */ } }
+function addNotif(kind, text, target) {
+  const a = loadNotifs();
+  a.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), kind, text: String(text).slice(0, 200), target: target || {}, read: false });
+  saveNotifs(a); renderBell();
+}
+function renderBell() {
+  const b = $('#bellBtn'); if (!b) return;
+  const n = loadNotifs().filter(x => !x.read).length;
+  b.innerHTML = ICON.bell + (n ? `<span class="bell-badge">${esc(n > 9 ? num(9, 0) + '+' : num(n, 0))}</span>` : '');
+  b.setAttribute('aria-label', t('notif_title') + (n ? ' (' + n + ')' : ''));
+}
+function openNotifTarget(n) {
+  const tg = n.target || {};
+  closeSheet(true);
+  if (tg.event && db.events.some(e => e.id === tg.event)) { calUi.date = tg.date || calUi.date; location.hash = '#calendar'; openEventForm(tg.event); }
+  else if (tg.task && taskById(tg.task)) { location.hash = '#today'; openTaskForm(tg.task); }
+  else if (tg.route) location.hash = '#' + tg.route;
+}
+function openNotifSheet() {
+  const list = loadNotifs();
+  const rows = list.length
+    ? `<div class="card list">${list.map(n => `<button class="row notif ${n.read ? '' : 'unread'}" data-nid="${esc(n.id)}"><span class="bubble">${n.kind === 'habit' ? ICON.repeat : n.kind === 'event' ? ICON.cal : ICON.bell}</span><span class="row-main"><b>${esc(n.text)}</b><small>${esc(fmtDateTime(n.at))}</small></span></button>`).join('')}</div>
+       <div class="form-actions"><button class="btn tiny ghost" id="nfClear">${ICON.trash}${esc(t('notif_clear'))}</button></div>`
+    : emptyState(t('notif_empty'), t('notif_empty_hint'));
+  const body = openSheet(t('notif_title'), rows);
+  body.querySelectorAll('[data-nid]').forEach(b => { b.onclick = () => { const n = list.find(x => x.id === b.dataset.nid); if (n) openNotifTarget(n); }; });
+  const clr = $('#nfClear', body); if (clr) clr.onclick = () => { saveNotifs([]); renderBell(); closeSheet(); };
+  if (list.some(n => !n.read)) { saveNotifs(list.map(n => Object.assign({}, n, { read: true }))); renderBell(); }   // opening the list = seen
+}
+
 /* ---------- in-app reminders (only while the app is open) ---------- */
 function checkReminders() {
   if (document.querySelector('.lock')) return;
   const hbDue = dueHabitReminders();
   if (hbDue.length) {
-    hbDue.forEach(r => markHabitReminderFired(r.id));
+    hbDue.forEach(r => { markHabitReminderFired(r.id); addNotif('habit', t('hb_reminder_toast', { t: r.title }), { route: 'habits' }); });
     toast(hbDue.length === 1 ? t('hb_reminder_toast', { t: hbDue[0].title }) : t('hb_reminder_many', { n: num(hbDue.length, 0) }), { label: t('open_it'), run: () => { location.hash = '#habits'; } });
     buzz(120);
     render();
   }
   const evDue = dueEventReminders();
   if (evDue.length) {
-    evDue.forEach(r => markEventReminderFired(r.id, r.key));
+    evDue.forEach(r => { markEventReminderFired(r.id, r.key); addNotif('event', t('reminder_toast', { t: r.title }), { event: r.id, date: r.date }); });
     const f = evDue[0];
     toast(evDue.length === 1 ? t('reminder_toast', { t: f.title }) : t('reminder_many', { n: num(evDue.length, 0) }), { label: t('open_it'), run: () => { calUi.date = f.date; location.hash = '#calendar'; openEventForm(f.id); } });
     buzz(120);
@@ -251,7 +340,7 @@ function checkReminders() {
   }
   const due = dueReminders();
   if (!due.length) return;
-  due.forEach(r => markReminderFired(r.id, r.index));
+  due.forEach(r => { markReminderFired(r.id, r.index); addNotif('task', t('reminder_toast', { t: r.title }), { task: r.id }); });
   const first = due[0];
   toast(due.length === 1 ? t('reminder_toast', { t: first.title }) : t('reminder_many', { n: num(due.length, 0) }), { label: t('open_it'), run: () => { location.hash = '#today'; openTaskForm(first.id); } });
   buzz(120);
@@ -364,7 +453,7 @@ function openResetFlow() {
     $('#rsCancel', body).onclick = closeSheet;
     $('#rsGo', body).onclick = () => {
       const keep = db.settings; db = freshDb();
-      db.settings = Object.assign(db.settings, { lang: keep.lang, theme: keep.theme, motion: keep.motion, pin: keep.pin });   // look and lock stay
+      db.settings = Object.assign(db.settings, { lang: keep.lang, theme: keep.theme, nav: keep.nav, motion: keep.motion, pin: keep.pin });   // look and lock stay
       closeSheet(); afterChange(t('reset_done')); location.hash = '#today';
     };
   };
@@ -449,8 +538,6 @@ async function start() {
   setLang(db.settings.lang);
   applyTheme();
   window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { applyTheme(); renderChrome(); });
-  $$('.bottom-nav [data-icon]').forEach(el => { el.innerHTML = ICON[el.dataset.icon]; });
-  $('#fab').innerHTML = ICON.plus;
   if (db.settings.pin) await showLock();
   window.addEventListener('hashchange', () => { closeSheet(true); render(); window.scrollTo(0, 0); });
   render();

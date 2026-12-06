@@ -4,6 +4,8 @@ const STRINGS = {
   bn: {
     tagline: 'পরিকল্পনা। কাজ। পর্যালোচনা।',
     nav_today: 'আজ', nav_tasks: 'কাজ', nav_calendar: 'ক্যালেন্ডার', nav_more: 'আরও',
+    notif_title: 'নোটিফিকেশন', notif_empty: 'এখনো কোনো নোটিফিকেশন নেই', notif_empty_hint: 'রিমাইন্ডার এলে এখানে জমা থাকবে।', notif_mark_read: 'সব পড়া হয়েছে', notif_clear: 'সব মুছুন', notif_open: 'খুলুন',
+    nav_edit: 'নিচের মেনু', nav_edit_btn: 'বদলান', nav_edit_hint: 'নিচের বারে কী কী থাকবে বেছে নিন। বারে চেপে ধরলেও এই পাতা খুলবে।', nav_slot: 'বাটন {n}', nav_reset: 'আগের মতো করুন', nav_need_more: 'নিচের বারে “আরও” বা “সেটিংস” একটা রাখতে হবে।',
     months_short: 'জানু,ফেব,মার্চ,এপ্রি,মে,জুন,জুলাই,আগ,সেপ্টে,অক্টো,নভে,ডিসে',
     days_short: 'রবি,সোম,মঙ্গল,বুধ,বৃহ,শুক্র,শনি',
     good_morning: 'শুভ সকাল', good_afternoon: 'শুভ অপরাহ্ন', good_evening: 'শুভ সন্ধ্যা', good_night: 'শুভ রাত্রি',
@@ -84,6 +86,8 @@ const STRINGS = {
   en: {
     tagline: 'Plan. Do. Review.',
     nav_today: 'Today', nav_tasks: 'Tasks', nav_calendar: 'Calendar', nav_more: 'More',
+    notif_title: 'Notifications', notif_empty: 'No notifications yet', notif_empty_hint: 'Reminders will be collected here.', notif_mark_read: 'Mark all read', notif_clear: 'Clear all', notif_open: 'Open',
+    nav_edit: 'Bottom menu', nav_edit_btn: 'Change', nav_edit_hint: 'Choose what shows in the bottom bar. You can also press and hold the bar.', nav_slot: 'Button {n}', nav_reset: 'Reset', nav_need_more: 'Keep “More” or “Settings” in the bar so you can always reach them.',
     months_short: 'Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec',
     days_short: 'Sun,Mon,Tue,Wed,Thu,Fri,Sat',
     good_morning: 'Good morning', good_afternoon: 'Good afternoon', good_evening: 'Good evening', good_night: 'Good night',

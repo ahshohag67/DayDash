@@ -61,7 +61,7 @@ function renderToday() {
   const any = overdue.length + dueToday.length + inbox.length + doneToday.length + habitsToday().length;
   return `
   <div class="page-head"><h1>${esc(greeting())}</h1><span class="eyebrow">${esc(dayName(d.getDay()) + ', ' + num(d.getDate(), 0) + ' ' + monthName(d.getMonth()))}</span></div>
-  ${any ? '' : emptyState(t('today_empty_title'), t('today_empty'))}
+  ${any ? '' : `<p class="hint center">${esc(t('today_empty'))}</p>`}
   ${habitsTodayBlock()}
   ${taskSection(t('overdue_label'), overdue)}
   ${taskSection(t('due_today_label'), dueToday)}
@@ -133,6 +133,7 @@ function renderSettings() {
   <div class="card settings">
     <div class="set-row"><span>${ICON.globe}${esc(t('language'))}</span>${seg('lang', [['bn', 'বাংলা'], ['en', 'English']])}</div>
     <div class="set-row col"><span>${ICON.sun}${esc(t('theme'))}</span><div class="theme-grid" data-setting="theme">${themes.map(([k, th]) => `<button data-value="${esc(k)}" class="${s.theme === k ? 'on' : ''}"><i class="sw" style="background:${th ? th.bg : 'linear-gradient(135deg,#f3e4cf 50%,#1e1610 50%)'};--sw-ac:${th ? th.ac : '#9a5a2c'}"></i>${esc(t('th_' + k))}</button>`).join('')}</div></div>
+    <div class="set-row"><span>${ICON.grid}${esc(t('nav_edit'))}</span><button class="btn tiny ghost" data-action="editNav">${esc(t('nav_edit_btn'))}</button></div>
     <div class="set-row"><span>${esc(t('motion'))}</span>${seg('motion', [['on', t('motion_on')], ['off', t('motion_off')]])}</div>
     <div class="set-row"><span>${esc(t('work_hours'))}</span><span class="two"><input type="time" id="workStart" value="${esc(s.workStart)}" aria-label="${esc(t('work_from'))}"><input type="time" id="workEnd" value="${esc(s.workEnd)}" aria-label="${esc(t('work_to'))}"></span></div>
     <div class="set-row"><span>${esc(t('show_tasks_cal'))}</span>${seg('showTasksInCalendar', [['true', t('motion_on')], ['false', t('motion_off')]])}</div>

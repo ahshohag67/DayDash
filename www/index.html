@@ -21,19 +21,14 @@
       <span class="brand-text"><strong>Day<span>Dash</span></strong><small id="tagline"></small></span>
     </a>
     <div class="top-actions">
+      <button class="icon-btn round" id="bellBtn" aria-label="Notifications"></button>
       <button class="icon-btn round" id="themeBtn" aria-label="Theme"></button>
     </div>
   </header>
 
   <main id="main" class="main"></main>
 
-  <nav class="bottom-nav" aria-label="Main">
-    <a href="#today" data-nav="today"><i data-icon="sun"></i><span data-label="nav_today"></span></a>
-    <a href="#tasks" data-nav="tasks"><i data-icon="check"></i><span data-label="nav_tasks"></span></a>
-    <button id="fab" class="fab"></button>
-    <a href="#calendar" data-nav="calendar"><i data-icon="cal"></i><span data-label="nav_calendar"></span></a>
-    <a href="#more" data-nav="more"><i data-icon="grid"></i><span data-label="nav_more"></span></a>
-  </nav>
+  <nav class="bottom-nav" aria-label="Main"></nav>
 
   <!-- Load order matters: translations → data → helpers → pages → app -->
   <script src="i18n.js"></script>

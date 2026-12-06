@@ -21,6 +21,8 @@ const THEMES = {
   mist:           { kind: 'light', bg: '#e9f0ef', ac: '#4f7f7c' },
   'morrow-light': { kind: 'light', bg: '#eef0e6', ac: '#56733f' }
 };
+const NAV_KEYS = ['today', 'tasks', 'calendar', 'more', 'projects', 'focus', 'notes', 'search', 'habits', 'goals', 'trash', 'settings'];
+const NAV_DEFAULT = ['today', 'tasks', 'calendar', 'more'];
 const THEME_OPPOSITE = { night: 'sepia', black: 'sepia', 'morrow-dark': 'morrow-light', sepia: 'night', paper: 'night', mist: 'night', 'morrow-light': 'morrow-dark' };
 
 let saveFailed = false;      // true while the last write to storage failed
@@ -46,7 +48,7 @@ const cleanText = (s, max) => (typeof s === 'string' ? s.replace(/[\u0000-\u0008
 function makeRecordRaw(coll, fields) { const now = nowIso(); return Object.assign({ id: newId(COLLECTIONS[coll]), created: now, updated: now, v: SCHEMA, links: [] }, fields); }
 
 function freshDb() {
-  const d = { v: SCHEMA, created: nowIso(), settings: { lang: 'en', theme: 'sepia', motion: 'on', weekStart: 6, workStart: '09:00', workEnd: '17:00', showTasksInCalendar: true, focusMin: 25, breakMin: 5, longBreakMin: 15, longEvery: 4, dailyGoal: 120, weeklyGoal: 600, pin: null, lastBackup: null }, trash: [] };
+  const d = { v: SCHEMA, created: nowIso(), settings: { lang: 'en', theme: 'sepia', nav: NAV_DEFAULT.slice(), motion: 'on', weekStart: 6, workStart: '09:00', workEnd: '17:00', showTasksInCalendar: true, focusMin: 25, breakMin: 5, longBreakMin: 15, longEvery: 4, dailyGoal: 120, weeklyGoal: 600, pin: null, lastBackup: null }, trash: [] };
   for (const c in COLLECTIONS) d[c] = [];
   d.calendars.push(Object.assign(makeRecordRaw('calendars', { name: '', color: PALETTE[0], hidden: false }), { id: MAIN_CAL }));
   return d;
@@ -59,6 +61,7 @@ function normalizeSettings(s) {
   const out = Object.assign({}, def);
   out.lang = o.lang === 'bn' ? 'bn' : 'en';
   out.theme = (THEMES[o.theme] || o.theme === 'system') ? o.theme : def.theme;
+  out.nav = (Array.isArray(o.nav) && o.nav.length === 4 && o.nav.every(k => NAV_KEYS.includes(k)) && new Set(o.nav).size === 4 && (o.nav.includes('more') || o.nav.includes('settings'))) ? o.nav.slice() : NAV_DEFAULT.slice();
   out.motion = o.motion === 'off' ? 'off' : 'on';
   out.weekStart = [0, 1, 6].includes(o.weekStart) ? o.weekStart : def.weekStart;
   out.workStart = validHm(o.workStart) ? o.workStart : def.workStart;
