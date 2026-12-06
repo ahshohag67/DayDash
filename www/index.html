@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="sepia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3e4cf">
+  <meta name="description" content="DayDash — plan, do, review. Offline-first all-in-one productivity app.">
+  <title>DayDash</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#today">
+      <img class="brand-mark" src="brand-mark.png" alt="" width="40" height="40">
+      <span class="brand-text"><strong>Day<span>Dash</span></strong><small id="tagline"></small></span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn round" id="themeBtn" aria-label="Theme"></button>
+    </div>
+  </header>
+
+  <main id="main" class="main"></main>
+
+  <nav class="bottom-nav" aria-label="Main">
+    <a href="#today" data-nav="today"><i data-icon="sun"></i><span data-label="nav_today"></span></a>
+    <a href="#tasks" data-nav="tasks"><i data-icon="check"></i><span data-label="nav_tasks"></span></a>
+    <button id="fab" class="fab"></button>
+    <a href="#calendar" data-nav="calendar"><i data-icon="cal"></i><span data-label="nav_calendar"></span></a>
+    <a href="#more" data-nav="more"><i data-icon="grid"></i><span data-label="nav_more"></span></a>
+  </nav>
+
+  <!-- Load order matters: translations → data → helpers → pages → app -->
+  <script src="i18n.js"></script>
+  <script src="store.js"></script>
+  <script src="ui.js"></script>
+  <script src="planner.js"></script>
+  <script src="habits.js"></script>
+  <script src="notes.js"></script>
+  <script src="focus.js"></script>
+  <script src="forms.js"></script>
+  <script src="forms2.js"></script>
+  <script src="pages.js"></script>
+  <script src="pages2.js"></script>
+  <script src="forms3.js"></script>
+  <script src="pages3.js"></script>
+  <script src="pages4.js"></script>
+  <script src="pages5.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
