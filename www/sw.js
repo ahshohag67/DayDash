@@ -1,8 +1,8 @@
 /* DayDash service worker — keeps the app working offline */
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const CACHE = 'daydash-app-' + VERSION;        // app files: replaced on every new version
 const FONTS = 'daydash-fonts-v1';              // fonts: kept across versions so Bangla text still works offline
-const ASSETS = ['./', './index.html', './style.css', './i18n.js', './store.js', './planner.js', './habits.js', './forms3.js', './pages3.js', './notes.js', './pages4.js', './focus.js', './pages5.js', './ui.js', './forms.js', './forms2.js', './pages.js', './pages2.js', './app.js', './manifest.json', './icon.svg', './brand-mark.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const ASSETS = ['./', './index.html', './style.css', './i18n.js', './store.js', './planner.js', './habits.js', './forms3.js', './pages3.js', './notes.js', './pages4.js', './focus.js', './pages5.js', './native.js', './ui.js', './forms.js', './forms2.js', './pages.js', './pages2.js', './app.js', './manifest.json', './icon.svg', './brand-mark.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const WAIT_MS = 4000;                            // slow network: use the saved copy after this long
 
 self.addEventListener('install', e => {

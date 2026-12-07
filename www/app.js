@@ -89,6 +89,9 @@ document.addEventListener('click', e => {
   const act = el.dataset.action, id = el.dataset.id;
   if (!act) return;
   if (act === 'editNav') { openNavEditor(); return; }
+  if (act === 'nativePerm' && NATIVE) { NATIVE.requestPermission(); setTimeout(render, 1500); return; }
+  if (act === 'nativeTest' && NATIVE) { NATIVE.testNotification(t('ph_test_title'), t('ph_test_body')); return; }
+  if (act === 'nativeBattery' && NATIVE) { NATIVE.openBatterySettings(); return; }
   if (act === 'calPrev' || act === 'calNext') {
     const dir = act === 'calNext' ? 1 : -1, s = el.dataset.step;
     calUi.date = s === 'month' ? addMonths(calUi.date.slice(0, 8) + '01', dir) : addDays(calUi.date, dir * (s === 'week' ? 7 : s === 'day' ? 1 : 30));
@@ -542,7 +545,9 @@ async function start() {
   window.addEventListener('hashchange', () => { closeSheet(true); render(); window.scrollTo(0, 0); });
   render();
   if (loadProblem) showCorruptNotice();
+  absorbNativeFired(); syncNativeReminders();
   checkReminders();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { absorbNativeFired(); syncNativeReminders(); checkReminders(); } });
 }
 
 /* Two tabs open at once: when the other one saves, take its newest data so this one never overwrites it with old data. */

@@ -263,6 +263,7 @@ function saveDb() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
     saveFailed = false;
+    if (typeof syncNativeReminders === 'function') syncNativeReminders();      // Android app only
     return true;
   } catch (e) {
     saveFailed = true;

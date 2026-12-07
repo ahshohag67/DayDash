@@ -134,6 +134,7 @@ function renderSettings() {
     <div class="set-row"><span>${ICON.globe}${esc(t('language'))}</span>${seg('lang', [['bn', 'বাংলা'], ['en', 'English']])}</div>
     <div class="set-row col"><span>${ICON.sun}${esc(t('theme'))}</span><div class="theme-grid" data-setting="theme">${themes.map(([k, th]) => `<button data-value="${esc(k)}" class="${s.theme === k ? 'on' : ''}"><i class="sw" style="background:${th ? th.bg : 'linear-gradient(135deg,#f3e4cf 50%,#1e1610 50%)'};--sw-ac:${th ? th.ac : '#9a5a2c'}"></i>${esc(t('th_' + k))}</button>`).join('')}</div></div>
     <div class="set-row"><span>${ICON.grid}${esc(t('nav_edit'))}</span><button class="btn tiny ghost" data-action="editNav">${esc(t('nav_edit_btn'))}</button></div>
+    ${nativeSettingsHtml()}
     <div class="set-row"><span>${esc(t('motion'))}</span>${seg('motion', [['on', t('motion_on')], ['off', t('motion_off')]])}</div>
     <div class="set-row"><span>${esc(t('work_hours'))}</span><span class="two"><input type="time" id="workStart" value="${esc(s.workStart)}" aria-label="${esc(t('work_from'))}"><input type="time" id="workEnd" value="${esc(s.workEnd)}" aria-label="${esc(t('work_to'))}"></span></div>
     <div class="set-row"><span>${esc(t('show_tasks_cal'))}</span>${seg('showTasksInCalendar', [['true', t('motion_on')], ['false', t('motion_off')]])}</div>
@@ -151,4 +152,13 @@ function renderSettings() {
   <input type="file" id="taskCsvFile" accept=".csv,text/csv,text/plain" hidden>
   <p class="hint center">${esc(t('about'))}</p>
   ${window.deferredInstall ? `<div class="center"><button class="btn primary" id="installBtn">${esc(t('install'))}</button></div>` : ''}`;
+}
+
+/** "Phone notifications" block in Settings — only inside the Android app. */
+function nativeSettingsHtml() {
+  const n = nativeInfo(); if (!n) return '';
+  const ok = n.notif, line = ok ? t('ph_on') : t('ph_off');
+  return `<div class="set-row col"><span>${ICON.bell}${esc(t('ph_title'))}</span><small class="hint">${esc(line)}${ok && n.exact === false ? ' · ' + esc(t('ph_inexact')) : ''}</small>
+    <div class="form-actions wrap">${ok ? '' : `<button class="btn tiny primary" data-action="nativePerm">${esc(t('ph_allow'))}</button>`}<button class="btn tiny ghost" data-action="nativeTest">${esc(t('ph_test'))}</button><button class="btn tiny ghost" data-action="nativeBattery">${esc(t('ph_battery'))}</button></div>
+    <small class="hint">${esc(t('ph_note'))}</small></div>`;
 }

@@ -2,6 +2,8 @@
  * Add a string: put it in BOTH `bn` and `en`. */
 const STRINGS = {
   bn: {
+    ph_task: 'কাজের রিমাইন্ডার', ph_event: 'ইভেন্ট শুরু হচ্ছে', ph_habit: 'অভ্যাসের সময় হয়েছে', ph_title: 'ফোন নোটিফিকেশন', ph_on: 'চালু আছে', ph_off: 'বন্ধ — চালু করতে অনুমতি দিন', ph_inexact: 'সঠিক সময়ের অনুমতি নেই, কয়েক মিনিট দেরি হতে পারে', ph_allow: 'অনুমতি দিন', ph_test: 'টেস্ট পাঠান', ph_battery: 'ব্যাটারি সেটিং', ph_test_title: 'DayDash', ph_test_body: 'নোটিফিকেশন ঠিকমতো কাজ করছে ✓', ph_note: 'অ্যাপ শেষবার খোলার পর থেকে ১৪ দিনের রিমাইন্ডার ফোনে জমা থাকে। কিছু ফোনে (Xiaomi, Oppo, Vivo, Samsung) ব্যাটারি সেটিং-এ DayDash-কে \'Unrestricted\' করুন।',
+    when: 'কখন', sec_repeat: 'রিপিট ও রিমাইন্ডার', sec_organise: 'গুছিয়ে রাখুন', sec_checklist: 'চেকলিস্ট ও সাব-টাস্ক', sec_time: 'সময়', more_actions: 'আরও কাজ', rm_count: '{n}টি রিমাইন্ডার', items_done: '{d}/{n} শেষ',
     tagline: 'পরিকল্পনা। কাজ। পর্যালোচনা।',
     nav_today: 'আজ', nav_tasks: 'কাজ', nav_calendar: 'ক্যালেন্ডার', nav_more: 'আরও',
     notif_title: 'নোটিফিকেশন', notif_empty: 'এখনো কোনো নোটিফিকেশন নেই', notif_empty_hint: 'রিমাইন্ডার এলে এখানে জমা থাকবে।', notif_mark_read: 'সব পড়া হয়েছে', notif_clear: 'সব মুছুন', notif_open: 'খুলুন',
@@ -84,6 +86,8 @@ const STRINGS = {
     fc_export: 'CSV এক্সপোর্ট', fc_no_history: 'এখনো কোনো সেশন নেই', fc_in_app_note: 'অ্যালার্ট অ্যাপ খোলা থাকলে আসে। অ্যাপ বন্ধ করলেও টাইমারের সময় চলতে থাকে।', fc_focus_task: 'এই কাজে ফোকাস', fc_tracked: 'ফোকাসে গেছে: {m}', fc_deleted: 'এন্ট্রি মুছে গেছে', fc_incomplete: 'আগে থামানো', fc_saved_s: 'সেটিংস সেভ হয়েছে', fc_goal_off: 'লক্ষ্য বন্ধ',
   },
   en: {
+    ph_task: 'Task reminder', ph_event: 'Event starting', ph_habit: 'Time for your habit', ph_title: 'Phone notifications', ph_on: 'On', ph_off: 'Off — allow to turn on', ph_inexact: 'Exact-time permission missing: may be a few minutes late', ph_allow: 'Allow', ph_test: 'Send test', ph_battery: 'Battery settings', ph_test_title: 'DayDash', ph_test_body: 'Notifications are working ✓', ph_note: 'Reminders for the 14 days after you last opened the app are stored on the phone. On some phones (Xiaomi, Oppo, Vivo, Samsung) set DayDash to \'Unrestricted\' in battery settings.',
+    when: 'When', sec_repeat: 'Repeat & reminders', sec_organise: 'Organise', sec_checklist: 'Checklist & subtasks', sec_time: 'Time', more_actions: 'More actions', rm_count: '{n} reminder(s)', items_done: '{d}/{n} done',
     tagline: 'Plan. Do. Review.',
     nav_today: 'Today', nav_tasks: 'Tasks', nav_calendar: 'Calendar', nav_more: 'More',
     notif_title: 'Notifications', notif_empty: 'No notifications yet', notif_empty_hint: 'Reminders will be collected here.', notif_mark_read: 'Mark all read', notif_clear: 'Clear all', notif_open: 'Open',

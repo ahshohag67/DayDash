@@ -28,12 +28,12 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Debug APK
+      - name: Build signed Release APK
         working-directory: android
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Upload DayDash APK
         uses: actions/upload-artifact@v4
         with:
-          name: DayDash-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          name: DayDash-APK
+          path: android/app/build/outputs/apk/release/*.apk

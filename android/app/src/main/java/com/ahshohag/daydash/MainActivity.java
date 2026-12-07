@@ -1,6 +1,12 @@
 package com.ahshohag.daydash;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.NotificationManager;
+import android.content.pm.PackageManager;
+import android.os.PowerManager;
+import android.provider.Settings;
+import org.json.JSONObject;
 import android.app.Activity;
 import android.content.ContentValues;
 import android.content.Intent;
@@ -51,10 +57,52 @@ public class MainActivity extends AppCompatActivity {
                 fileUploadCallback = null;
             });
 
+    private final ActivityResultLauncher<String> notifPermLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) Reminders.armAll(this);
+            });
+
+    private String pendingRoute = "";
+
+    private void readRoute(Intent i) {
+        if (i != null && i.hasExtra("route")) { pendingRoute = i.getStringExtra("route"); i.removeExtra("route"); }
+    }
+
+    private void applyRoute() {
+        if (pendingRoute == null || pendingRoute.isEmpty() || webView == null) return;
+        final String r = pendingRoute.replaceAll("[^a-z]", "");
+        pendingRoute = "";
+        if (!r.isEmpty()) webView.evaluateJavascript("location.hash='#" + r + "';", null);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        readRoute(intent);
+        applyRoute();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Reminders.appVisible = true;
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancelAll();               // opening the app clears shown reminders
+    }
+
+    @Override
+    protected void onPause() {
+        Reminders.appVisible = false;
+        super.onPause();
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        readRoute(getIntent());
+        Reminders.ensureChannel(this);
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#f3e4cf"));
@@ -101,6 +149,7 @@ public class MainActivity extends AppCompatActivity {
                         "};" +
                         "})();";
                 view.evaluateJavascript(blobHookJs, null);
+                applyRoute();
             }
         });
 
@@ -134,6 +183,60 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private class NativeBridge {
+
+        @JavascriptInterface
+        public void setReminders(String json) {
+            Reminders.setList(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
+        public String takeFired() {
+            return Reminders.takeFired(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public String status() {
+            try {
+                boolean notif = Build.VERSION.SDK_INT < 33
+                        || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null && !nm.areNotificationsEnabled()) notif = false;
+                JSONObject o = new JSONObject();
+                o.put("notif", notif);
+                o.put("exact", Reminders.canExact(getApplicationContext()));
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+
+        @JavascriptInterface
+        public void requestPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+                } else {
+                    // already allowed, or blocked in system settings: open this app's notification settings
+                    Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    startActivity(i);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void testNotification(String title, String body) {
+            Reminders.show(getApplicationContext(), "test", title, body, "");
+        }
+
+        @JavascriptInterface
+        public void openBatterySettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                } catch (Exception e) {
+                    startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+                }
+            });
+        }
         @JavascriptInterface
         public void saveFile(String fileName, String content) {
             try {
